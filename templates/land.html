@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AuctionHub — Land Auctions</title>
+  <meta name="description" content="Explore land auctions: residential lots, farmland, timberland, acreage, and development parcels.">
+  <!-- Favicon -->
+  <link rel="icon" href="/static/image/fav_icon.jpg" type="image/x-icon">
+  <!-- Bootstrap CSS (no JavaScript) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons (optional) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --accent: #0d6efd;
+      --hero-overlay: rgba(16,24,40,.58);
+    }
+
+    .navbar-brand span { color: var(--accent); }
+
+    /* Hero */
+    .hero {
+      background:
+        linear-gradient(var(--hero-overlay), var(--hero-overlay)),
+        url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1974&auto=format&fit=crop') center/cover no-repeat;
+      color: #fff;
+    }
+    @media (min-width: 992px) { .hero { min-height: 40vh; } }
+
+    /* Card hover: grow */
+    .card-hover {
+      transition: transform .2s ease, box-shadow .2s ease;
+      transform-origin: center;
+      will-change: transform;
+    }
+    .card-hover:hover,
+    .card-hover:focus-within {
+      transform: scale(1.03);
+      box-shadow: 0 1rem 2rem rgba(16,24,40,.15);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card-hover { transition: none; }
+      .card-hover:hover, .card-hover:focus-within {
+        transform: none;
+        box-shadow: 0 .75rem 1.5rem rgba(16,24,40,.12);
+      }
+    }
+
+    .badge-blur {
+      backdrop-filter: blur(6px);
+      background: rgba(13,110,253,.85);
+    }
+
+    /* No-JS dropdown via <details>/<summary> */
+    .navbar .dropdown { position: relative; }
+    .navbar .dropdown > summary {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .navbar .dropdown > summary::-webkit-details-marker { display: none; }
+    .navbar .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0; left: auto;
+      margin-top: .5rem;
+      z-index: 1000;
+    }
+    .navbar details[open] > .dropdown-menu { display: block; }
+    .navbar .dropdown > summary:focus {
+      outline: none;
+      box-shadow: 0 0 0 .25rem rgba(13,110,253,.25);
+      border-radius: .375rem;
+    }
+
+    /* Utilities */
+    section[id] { scroll-margin-top: 84px; }
+    .lot-meta { font-size: .9rem; color: #6c757d; }
+
+    /* Footer (dark) */
+    footer.bg-dark .text-muted { color: rgba(255,255,255,.7) !important; }
+    footer.bg-dark a { color: #cfe1ff !important; }
+    footer.bg-dark a:hover { color: #ffffff !important; }
+    footer.bg-dark .border-top { border-top-color: rgba(255,255,255,.15) !important; }
+  </style>
+</head>
+<body id="top">
+
+  <!-- Navbar (centered links, no JS) -->
+  <nav class="navbar bg-white border-bottom sticky-top py-3">
+    <div class="container d-flex align-items-center">
+      <!-- Brand -->
+      <a class="navbar-brand fw-bold" href="/">
+        Auction<span>Hub</span>
+      </a>
+
+      <!-- Centered nav links -->
+      <ul class="nav mx-auto gap-2 flex-wrap align-items-center">
+        <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+
+        <!-- Property dropdown -->
+        <li class="nav-item">
+          <details class="dropdown">
+            <summary class="nav-link dropdown-toggle">Properties</summary>
+            <ul class="dropdown-menu shadow" style="left: 0; right: auto;">
+              <li><a class="dropdown-item" href="/residential">Residential</a></li>
+              <li><a class="dropdown-item" href="/commercial">Commercial</a></li>
+              <li><a class="dropdown-item" href="/#land">Land</a></li>
+            </ul>
+          </details>
+        </li>
+
+        <li class="nav-item"><a class="nav-link active" aria-current="page" href="/vehicles">Vehicles</a></li>
+        <li class="nav-item"><a class="nav-link" href="/#services">Our Services</a></li>
+        <li class="nav-item"><a class="nav-link" href="/#contact">Contact Us</a></li>
+      </ul>
+
+      <!-- Right-side auth/actions -->
+      <div class="d-flex align-items-center">
+        <a class="btn btn-outline-primary me-2" href="/login">Sign up / Log in</a>
+
+        <!-- Account dropdown (no JS) -->
+        <!-- details class="dropdown">
+          <summary class="btn btn-primary dropdown-toggle">
+            <i class="bi bi-person-circle me-1"></i> Account
+          </summary>
+          <ul class="dropdown-menu dropdown-menu-end shadow">
+            <li>
+              <a class="dropdown-item d-flex align-items-center gap-2" href="/profile">
+                <i class="bi bi-person"></i> My Profile
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form action="/logout" method="post">
+                <button class="dropdown-item text-danger d-flex align-items-center gap-2" type="submit">
+                  <i class="bi bi-box-arrow-right"></i> Log out
+                </button>
+              </form>
+            </li>
+          </ul>
+        </details -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero py-5">
+    <div class="container">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a class="link-light text-decoration-none" href="/">Home</a></li>
+          <li class="breadcrumb-item text-white-50">Property</li>
+          <li class="breadcrumb-item active text-white" aria-current="page">Land</li>
+        </ol>
+      </nav>
+      <div class="row align-items-end">
+        <div class="col-lg-8">
+          <h1 class="display-5 fw-bold">Land Auctions</h1>
+          <p class="lead mb-0">Residential lots, farmland, timberland, and development parcels across the country.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <section class="py-4 border-bottom bg-light">
+    <div class="container">
+      <form action="/land" method="get" class="row g-3 align-items-end">
+        <div class="col-12 col-md-4 col-lg-3">
+          <label class="form-label mb-1">Keyword or Lot #</label>
+          <input type="text" name="q" class="form-control" placeholder="e.g., 5 acres, waterfront, L-072">
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <label class="form-label mb-1">Location</label>
+          <input type="text" name="loc" class="form-control" placeholder="City/ZIP">
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <label class="form-label mb-1">Min Price</label>
+          <input type="number" name="min" class="form-control" placeholder="$0">
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <label class="form-label mb-1">Max Price</label>
+          <input type="number" name="max" class="form-control" placeholder="$1,000,000">
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <label class="form-label mb-1">Min Acres</label>
+          <input type="number" name="min_acres" class="form-control" placeholder="0">
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <label class="form-label mb-1">Max Acres</label>
+          <input type="number" name="max_acres" class="form-control" placeholder="1000">
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <label class="form-label mb-1">Zoning</label>
+          <select name="zoning" class="form-select">
+            <option value="">Any</option>
+            <option value="residential">Residential</option>
+            <option value="agricultural">Agricultural</option>
+            <option value="commercial">Commercial</option>
+            <option value="mixed">Mixed-use</option>
+            <option value="timber">Timber</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-8 col-lg-5">
+          <label class="form-label mb-1">Attributes</label>
+          <div class="d-flex flex-wrap gap-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="waterfront" id="waterfront">
+              <label class="form-check-label" for="waterfront">Waterfront only</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="road" id="road">
+              <label class="form-check-label" for="road">Road access</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="utilities" id="utilities">
+              <label class="form-check-label" for="utilities">Utilities available</label>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <label class="form-label mb-1">Sort by</label>
+          <select name="sort" class="form-select">
+            <option value="ending">Ending soon</option>
+            <option value="new">Newest</option>
+            <option value="price">Price</option>
+            <option value="acreage">Acreage</option>
+          </select>
+        </div>
+        <div class="col-12 col-lg-3 d-grid d-md-flex gap-2 mt-2 mt-lg-0">
+          <button class="btn btn-primary" type="submit"><i class="bi bi-funnel me-1"></i> Apply filters</button>
+          <a class="btn btn-outline-secondary" href="/land">Reset</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Results header -->
+  <section class="py-3">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center">
+      <p class="mb-2 mb-md-0 text-muted">Showing 1–6 of 92 land listings</p>
+      <a class="link-primary d-flex align-items-center gap-1" href="#top"><i class="bi bi-arrow-up"></i> Back to top</a>
+    </div>
+  </section>
+
+  <!-- Land listings -->
+  <section class="pb-5">
+    <div class="container">
+      <div class="row g-4">
+
+        <!-- Card 1 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <div class="position-relative">
+              <img src="/static/image/3.1.jpg" class="card-img-top" alt="Rolling farmland with golden fields">
+              <span class="badge badge-blur position-absolute top-0 start-0 m-2">Ending soon</span>
+            </div>
+            <div class="card-body">
+              <h5 class="card-title mb-1">10-Acre Farmland</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Des Moines, IA</p>
+              <ul class="list-inline small mb-2 text-muted">
+                <li class="list-inline-item"><i class="bi bi-aspect-ratio"></i> 10 acres</li>
+                <li class="list-inline-item"><i class="bi bi-tree"></i> Agricultural</li>
+                <li class="list-inline-item"><i class="bi bi-signpost-2"></i> Road access</li>
+              </ul>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$145,000</strong>
+              </div>
+              <div class="progress" role="progressbar" aria-label="Time left" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-warning" style="width: 60%"></div>
+              </div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot L-072 • 14 bids</span>
+                <span>3d 22h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/login" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/3.2.jpg" class="card-img-top" alt="Green hillside with scattered trees">
+            <div class="card-body">
+              <h5 class="card-title mb-1">Residential Lot — 2 Acres</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Asheville, NC</p>
+              <ul class="list-inline small mb-2 text-muted">
+                <li class="list-inline-item"><i class="bi bi-aspect-ratio"></i> 2 acres</li>
+                <li class="list-inline-item"><i class="bi bi-house"></i> Residential</li>
+                <li class="list-inline-item"><i class="bi bi-lightning-charge"></i> Power nearby</li>
+              </ul>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$62,000</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-info" style="width: 35%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot L-129 • 7 bids</span>
+                <span>6d 8h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/login" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/3.3.jpg" class="card-img-top" alt="Dense green forest timberland">
+            <div class="card-body">
+              <h5 class="card-title mb-1">Timberland — 50 Acres</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Eugene, OR</p>
+              <ul class="list-inline small mb-2 text-muted">
+                <li class="list-inline-item"><i class="bi bi-aspect-ratio"></i> 50 acres</li>
+                <li class="list-inline-item"><i class="bi bi-tree"></i> Timber</li>
+                <li class="list-inline-item"><i class="bi bi-compass"></i> Off-grid</li>
+              </ul>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$220,000</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-success" style="width: 20%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot L-214 • 4 bids</span>
+                <span>9d 4h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/login" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <div class="position-relative">
+              <img src="/static/image/3.4.jpg" class="card-img-top" alt="Desert acreage with mountains in background">
+              <span class="badge badge-blur position-absolute top-0 start-0 m-2">Ending soon</span>
+            </div>
+            <div class="card-body">
+              <h5 class="card-title mb-1">Desert Acreage — 20 Acres</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Maricopa, AZ</p>
+              <ul class="list-inline small mb-2 text-muted">
+                <li class="list-inline-item"><i class="bi bi-aspect-ratio"></i> 20 acres</li>
+                <li class="list-inline-item"><i class="bi bi-diagram-3"></i> Mixed-use</li>
+                <li class="list-inline-item"><i class="bi bi-sun"></i> Solar potential</li>
+              </ul>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$85,000</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-warning" style="width: 58%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot L-330 • 11 bids</span>
+                <span>2d 18h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/login" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/3.5.jpg" class="card-img-top" alt="Waterfront lot with lake and trees">
+            <div class="card-body">
+              <h5 class="card-title mb-1">Waterfront Lot — 1.5 Acres</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Madison, WI</p>
+              <ul class="list-inline small mb-2 text-muted">
+                <li class="list-inline-item"><i class="bi bi-aspect-ratio"></i> 1.5 acres</li>
+                <li class="list-inline-item"><i class="bi bi-water"></i> Waterfront</li>
+                <li class="list-inline-item"><i class="bi bi-house"></i> Residential</li>
+              </ul>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$289,000</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-info" style="width: 40%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot L-402 • 6 bids</span>
+                <span>6d 5h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/login" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/3.6.jpg" class="card-img-top" alt="Open land near urban area">
+            <div class="card-body">
+              <h5 class="card-title mb-1">Development Parcel — 8 Acres</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Columbus, OH</p>
+              <ul class="list-inline small mb-2 text-muted">
+                <li class="list-inline-item"><i class="bi bi-aspect-ratio"></i> 8 acres</li>
+                <li class="list-inline-item"><i class="bi bi-buildings"></i> Commercial</li>
+                <li class="list-inline-item"><i class="bi bi-lightning-charge"></i> Utilities available</li>
+              </ul>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$410,000</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-success" style="width: 22%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot L-480 • 5 bids</span>
+                <span>7d 22h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/login" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pagination -->
+      <nav class="mt-4" aria-label="Land pagination">
+        <ul class="pagination justify-content-center">
+          <li class="page-item disabled"><span class="page-link">Prev</span></li>
+          <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
+          <li class="page-item"><a class="page-link" href="?page=2">2</a></li>
+          <li class="page-item"><a class="page-link" href="?page=3">3</a></li>
+          <li class="page-item"><a class="page-link" href="?page=2" rel="next">Next</a></li>
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-top pt-5 pb-4 bg-dark text-light">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <h5 class="fw-bold">AuctionHub</h5>
+          <p class="text-muted">Trusted auctions for real estate and vehicles. New listings every week.</p>
+          <div class="d-flex gap-3">
+            <a class="text-muted" href="#"><i class="bi bi-facebook fs-5"></i></a>
+            <a class="text-muted" href="#"><i class="bi bi-twitter-x fs-5"></i></a>
+            <a class="text-muted" href="#"><i class="bi bi-instagram fs-5"></i></a>
+            <a class="text-muted" href="#"><i class="bi bi-linkedin fs-5"></i></a>
+          </div>
+        </div>
+        <div class="col-6 col-md-2">
+          <h6 class="fw-semibold">Browse</h6>
+          <ul class="list-unstyled">
+            <li><a class="text-muted text-decoration-none" href="/residential">Residential</a></li>
+            <li><a class="text-muted text-decoration-none" href="/commercial">Commercial</a></li>
+            <li><a class="text-muted text-decoration-none" href="/land">Land</a></li>
+            <li><a class="text-muted text-decoration-none" href="/vehicles">Vehicles</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-2">
+          <h6 class="fw-semibold">Company</h6>
+          <ul class="list-unstyled">
+            <li><a class="text-muted text-decoration-none" href="/#">About</a></li>
+            <li><a class="text-muted text-decoration-none" href="/#">How it works</a></li>
+            <li><a class="text-muted text-decoration-none" href="/#">Pricing</a></li>
+            <li><a class="text-muted text-decoration-none" href="/#">Support</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-semibold">Stay in the loop</h6>
+          <p class="text-muted">Get weekly updates on upcoming auctions.</p>
+          <form class="d-flex gap-2" action="/subscribe" method="post">
+            <input type="email" class="form-control" name="email" placeholder="you@example.com" required>
+            <button class="btn btn-primary" type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3 border-top">
+        <p class="text-muted mb-0">© <span>2025</span> AuctionHub. All rights reserved.</p>
+        <div class="d-flex gap-3">
+          <a class="text-muted text-decoration-none" href="/terms">Terms</a>
+          <a class="text-muted text-decoration-none" href="/privacy">Privacy</a>
+          <a class="text-muted text-decoration-none" href="/#">Accessibility</a>
+          <a class="text-muted text-decoration-none" href="/#">Sitemap</a>
+          <a class="text-muted text-decoration-none" href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- No JavaScript included -->
+</body>
+</html>

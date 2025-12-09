@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AuctionHub — My Profile</title>
+  <meta name="description" content="View and manage your AuctionHub profile and bids.">
+
+  <!-- Favicon -->
+  <link rel="icon" href="/static/image/fav_icon.jpg" type="image/x-icon">
+  <!-- Bootstrap CSS (no JavaScript) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons (optional) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --accent: #0d6efd;
+      --hero-overlay: rgba(16,24,40,.58);
+    }
+    .navbar-brand span { color: var(--accent); }
+
+    /* Hero */
+    .hero {
+      background:
+        linear-gradient(var(--hero-overlay), var(--hero-overlay)),
+        url('https://images.unsplash.com/photo-1516387938699-a93567ec168e?q=80&w=1974&auto=format&fit=crop') center/cover no-repeat;
+      color: #fff;
+    }
+    @media (min-width: 992px) { .hero { min-height: 28vh; } }
+
+    section[id] { scroll-margin-top: 84px; }
+
+    /* No-JS dropdown via <details>/<summary> */
+    .navbar .dropdown { position: relative; }
+    .navbar .dropdown > summary {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .navbar .dropdown > summary::-webkit-details-marker { display: none; }
+    .navbar .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0; left: auto;
+      margin-top: .5rem;
+      z-index: 1000;
+    }
+    .navbar details[open] > .dropdown-menu { display: block; }
+    .navbar .dropdown > summary:focus {
+      outline: none;
+      box-shadow: 0 0 0 .25rem rgba(13,110,253,.25);
+      border-radius: .375rem;
+    }
+
+    /* Footer (dark) */
+    footer.bg-dark .text-muted { color: rgba(255,255,255,.7) !important; }
+    footer.bg-dark a { color: #cfe1ff !important; }
+    footer.bg-dark a:hover { color: #ffffff !important; }
+    footer.bg-dark .border-top { border-top-color: rgba(255,255,255,.15) !important; }
+  </style>
+</head>
+<body id="top">
+
+  <!-- Navbar (centered links, no JS) -->
+  <nav class="navbar bg-white border-bottom sticky-top py-3">
+    <div class="container d-flex align-items-center">
+      <!-- Brand -->
+      <a class="navbar-brand fw-bold" href="/">
+        Auction<span>Hub</span>
+      </a>
+
+      <!-- Centered nav links -->
+      <ul class="nav mx-auto gap-2 flex-wrap align-items-center">
+        <li class="nav-item"><a class="nav-link" href="/home_logged_in">Home</a></li>
+
+        <!-- Property dropdown -->
+        <li class="nav-item">
+          <details class="dropdown">
+            <summary class="nav-link dropdown-toggle">Property</summary>
+            <ul class="dropdown-menu shadow" style="left: 0; right: auto;">
+              <li><a class="dropdown-item" href="/residential_logged_in">Residential</a></li>
+              <li><a class="dropdown-item" href="/commercial_logged_in">Commercial</a></li>
+              <li><a class="dropdown-item" href="/#industrial_logged_in">Industrial</a></li>
+            </ul>
+          </details>
+        </li>
+
+        <li class="nav-item"><a class="nav-link" href="/land_logged_in">Land</a></li>
+        <li class="nav-item"><a class="nav-link" href="/#services">Services</a></li>
+        <li class="nav-item"><a class="nav-link" href="/#contact">Contact Us</a></li>
+      </ul>
+
+      <!-- Right-side account (no JS) -->
+      <div class="d-flex align-items-center">
+        <details class="dropdown">
+          <summary class="btn btn-outline-primary d-inline-flex align-items-center">
+            <i class="bi bi-person-circle me-2"></i>
+            My account
+            <i class="bi bi-caret-down-fill ms-2 small"></i>
+          </summary>
+          <ul class="dropdown-menu shadow">
+            <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+            <li><a class="dropdown-item" href="/mybids">My Bids</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="/logout">Log out</a></li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero py-5">
+    <div class="container">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a class="link-light text-decoration-none" href="/">Home</a></li>
+          <li class="breadcrumb-item active text-white" aria-current="page">My Profile</li>
+        </ol>
+      </nav>
+      <div class="row">
+        <div class="col-lg-8">
+          <h1 class="display-6 fw-bold">My Profile</h1>
+          <p class="lead mb-0">View your details and keep an eye on your bids.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Profile + Bids -->
+  <main class="py-5">
+    <div class="container">
+      <div class="row g-4 align-items-start">
+        <!-- Profile details -->
+        <section id="profile" class="col-lg-6">
+          <div class="card shadow-sm">
+            <div class="card-body p-4 p-lg-5">
+              <h2 class="h4 mb-4">Profile</h2>
+
+              <!-- Replace the example values with server-rendered values -->
+              <!-- Replace the example values with server-rendered values -->
+                <dl class="row mb-0">
+                  <dt class="col-sm-4 text-muted">Name</dt>
+                  <dd class="col-sm-8">{{ name }}</dd>
+
+                  <dt class="col-sm-4 text-muted">Email</dt>
+                  <dd class="col-sm-8">{{ email }}</dd>
+                </dl>
+
+
+              <div class="mt-4 d-flex gap-2">
+                <a href="/profile/edit" class="btn btn-primary">
+                  <i class="bi bi-pencil-square me-1"></i>Edit profile
+                </a>
+                <a href="/auth/change-password" class="btn btn-outline-secondary">
+                  <i class="bi bi-shield-lock me-1"></i>Change password
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- My Bids -->
+        <section id="my-bids" class="col-lg-6">
+          <div class="card shadow-sm">
+            <div class="card-body p-4 p-lg-5">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h4 mb-0">My Bids</h2>
+                <a href="/mybids" class="btn btn-sm btn-outline-primary">View all</a>
+              </div>
+
+              <!-- Empty state example (show when no bids) -->
+              <!--
+              <div class="alert alert-info mb-0">
+                <i class="bi bi-info-circle me-2"></i>You haven't placed any bids yet.
+                <a href="/residential" class="alert-link">Browse auctions</a>
+              </div>
+              -->
+
+              <!-- Bid list -->
+              <div class="table-responsive">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th scope="col">Auction</th>
+                      <th scope="col">Your bid</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- Replace rows below with server-rendered data -->
+                    <tr>
+                      <td>
+                        <div class="fw-semibold">3BR Home — Maple St.</div>
+                        <div class="text-muted small">Closes Nov 14, 2025</div>
+                      </td>
+                      <td>$420,000</td>
+                      <td>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Leading</span>
+                      </td>
+                      <td class="text-end">
+                        <a href="/auctions/123" class="btn btn-sm btn-outline-secondary">View</a>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="fw-semibold">Warehouse Lot — Industrial Park</div>
+                        <div class="text-muted small">Closes Nov 22, 2025</div>
+                      </td>
+                      <td>$1,250,000</td>
+                      <td>
+                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Outbid</span>
+                      </td>
+                      <td class="text-end">
+                        <a href="/auctions/456" class="btn btn-sm btn-outline-secondary">View</a>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="fw-semibold">SUV — 2019 Model</div>
+                        <div class="text-muted small">Closed Oct 05, 2025</div>
+                      </td>
+                      <td>$18,400</td>
+                      <td>
+                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Closed</span>
+                      </td>
+                      <td class="text-end">
+                        <a href="/auctions/789" class="btn btn-sm btn-outline-secondary">Details</a>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="mt-3 text-muted small">
+                Status legend: Leading = highest bid; Outbid = someone placed a higher bid; Closed = auction ended.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-top pt-5 pb-4 bg-dark text-light">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <h5 class="fw-bold">AuctionHub</h5>
+          <p class="text-muted">Trusted auctions for real estate and vehicles. New listings every week.</p>
+          <div class="d-flex gap-3">
+            <a class="text-muted" href="#"><i class="bi bi-facebook fs-5"></i></a>
+            <a class="text-muted" href="#"><i class="bi bi-twitter-x fs-5"></i></a>
+            <a class="text-muted" href="#"><i class="bi bi-instagram fs-5"></i></a>
+            <a class="text-muted" href="#"><i class="bi bi-linkedin fs-5"></i></a>
+          </div>
+        </div>
+        <div class="col-6 col-md-2">
+          <h6 class="fw-semibold">Browse</h6>
+          <ul class="list-unstyled">
+            <li><a class="text-muted text-decoration-none" href="/residential">Residential</a></li>
+            <li><a class="text-muted text-decoration-none" href="/commercial">Commercial</a></li>
+            <li><a class="text-muted text-decoration-none" href="/land">Land</a></li>
+            <li><a class="text-muted text-decoration-none" href="/vehicles">Vehicles</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-2">
+          <h6 class="fw-semibold">Company</h6>
+          <ul class="list-unstyled">
+            <li><a class="text-muted text-decoration-none" href="/#">About</a></li>
+            <li><a class="text-muted text-decoration-none" href="/#">How it works</a></li>
+            <li><a class="text-muted text-decoration-none" href="/#">Pricing</a></li>
+            <li><a class="text-muted text-decoration-none" href="/#">Support</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-semibold">Stay in the loop</h6>
+          <p class="text-muted">Get weekly updates on upcoming auctions.</p>
+          <form class="d-flex gap-2" action="/subscribe" method="post">
+            <input type="email" class="form-control" name="email" placeholder="you@example.com" required>
+            <button class="btn btn-primary" type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3 border-top">
+        <p class="text-muted mb-0">© <span>2025</span> AuctionHub. All rights reserved.</p>
+        <div class="d-flex gap-3">
+          <a class="text-muted text-decoration-none" href="/terms">Terms</a>
+          <a class="text-muted text-decoration-none" href="/privacy">Privacy</a>
+          <a class="text-muted text-decoration-none" href="/#">Accessibility</a>
+          <a class="text-muted text-decoration-none" href="/#">Sitemap</a>
+          <a class="text-muted text-decoration-none" href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- No JavaScript included -->
+</body>
+</html>

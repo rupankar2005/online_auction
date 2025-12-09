@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AuctionHub — Real Estate and Vehicle Auctions</title>
+  <meta name="description" content="Bid on residential properties, commercial properties, land, and vehicles. Discover live auctions and great deals.">
+  <!-- Favicon -->
+  <link rel="icon" href="/static/image/fav_icon.jpg" type="image/x-icon">
+  <!-- Bootstrap CSS (no JavaScript required) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons (optional, no JavaScript) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --accent: #0d6efd;
+      --hero-overlay: rgba(16,24,40,.58);
+    }
+    .navbar-brand span {
+      color: var(--accent);
+    }
+    .hero {
+      background: linear-gradient(var(--hero-overlay), var(--hero-overlay)),
+                  url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=1974&auto=format&fit=crop') center/cover no-repeat;
+      color: #fff;
+    }
+      /* Grow-on-hover effect for cards */
+  .card-hover {
+    transition: transform .2s ease, box-shadow .2s ease;
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  .card-hover:hover,
+  .card-hover:focus-within {
+    transform: scale(1.03);
+    box-shadow: 0 1rem 2rem rgba(16,24,40,.15);
+  }
+
+  /* Respect reduced motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    .card-hover {
+      transition: none;
+    }
+    .card-hover:hover,
+    .card-hover:focus-within {
+      transform: none;
+      box-shadow: 0 .75rem 1.5rem rgba(16,24,40,.12);
+    }
+
+    }
+    section[id] { scroll-margin-top: 84px; } /* offset for sticky nav when using anchors */
+    .lot-meta { font-size: .9rem; color: #6c757d; }
+
+    /* CSS-only Account dropdown */
+    .nav-account details { position: relative; }
+    .nav-account summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+    }
+    .nav-account summary::-webkit-details-marker { display: none; }
+    .nav-account summary.btn::after {
+      content: " ▾";
+      font-size: .85rem;
+    }
+    .nav-account .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      z-index: 1050;
+      min-width: 12rem;
+      padding: .5rem 0;
+      margin-top: .25rem;
+      background-color: #fff;
+      border: 1px solid rgba(0,0,0,.15);
+      border-radius: .5rem;
+      box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+    }
+    .nav-account details[open] .dropdown-menu { display: block; }
+
+    /* No-JS dropdown via <details>/<summary> */
+    .navbar .dropdown { position: relative; }
+    .navbar .dropdown > summary {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .navbar .dropdown > summary::-webkit-details-marker { display: none; }
+    .navbar .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0; left: auto;
+      margin-top: .5rem;
+      z-index: 1000;
+    }
+    .navbar details[open] > .dropdown-menu { display: block; }
+
+    /* Optional focus ring */
+    .navbar .dropdown > summary:focus {
+      outline: none;
+      box-shadow: 0 0 0 .25rem rgba(13,110,253,.25);
+      border-radius: .375rem;
+    }
+
+    /* Footer (dark) */
+    footer.bg-dark .text-muted { color: rgba(255,255,255,.7) !important; }
+    footer.bg-dark a { color: #cfe1ff !important; }
+    footer.bg-dark a:hover { color: #ffffff !important; }
+    footer.bg-dark .border-top { border-top-color: rgba(255,255,255,.15) !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar/Header -->
+
+  <nav class="navbar bg-white border-bottom sticky-top py-3">
+  <div class="container d-flex align-items-center">
+    <!-- Brand (left) -->
+    <a class="navbar-brand fw-bold" href="#">
+      Auction<span>Hub</span>
+    </a>
+
+    <!-- Centered nav links -->
+    <ul class="nav mx-auto gap-2 flex-wrap align-items-center">
+      <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+
+      <!-- Property dropdown (no JS) -->
+      <li class="nav-item">
+        <details class="dropdown">
+          <summary class="nav-link dropdown-toggle">Properties</summary>
+          <ul class="dropdown-menu shadow" style="left: 0; right: auto;">
+            <li><a class="dropdown-item" href="#residential">Residential</a></li>
+            <li><a class="dropdown-item" href="#commercial">Commercial</a></li>
+            <li><a class="dropdown-item" href="#land">Land</a></li>
+          </ul>
+        </details>
+      </li>
+
+      <li class="nav-item"><a class="nav-link" href="#vehicles">Vehicles</a></li>
+      <li class="nav-item"><a class="nav-link" href="#services"> Our Services</a></li>
+      <li class="nav-item"><a class="nav-link" href="/contact_logged_in">Contact Us</a></li>
+    </ul>
+
+      <!-- Account dropdown (no JS) -->
+      <details class="dropdown">
+        <summary class="btn btn-primary dropdown-toggle">
+          <i class="bi bi-person-circle me-1"></i> Account
+        </summary>
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+          <li>
+            <a class="dropdown-item d-flex align-items-center gap-2" href="/profile">
+              <i class="bi bi-person"></i> My Profile
+            </a>
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form action="/logout" method="post">
+              <button class="dropdown-item text-danger d-flex align-items-center gap-2" type="submit">
+                <i class="bi bi-box-arrow-right"></i> Log out
+              </button>
+            </form>
+          </li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</nav>
+
+
+  <!-- Hero -->
+  <header class="hero py-5">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <h1 class="display-5 fw-bold">Discover, bid, and win auctions across real estate and vehicles</h1>
+          <p class="lead mb-4">Residential homes, commercial spaces, land parcels, and vehicles — new listings daily.</p>
+
+          <!-- Search form (no JS) -->
+          <!-- form action="/search" method="get" class="bg-white rounded-3 p-3 p-lg-4 shadow-sm">
+            <div class="row g-2 g-md-3 align-items-end">
+              <div class="col-12 col-md-6 col-lg-4">
+                <label class="form-label mb-1">Keyword or Lot #</label>
+                <input type="text" name="q" class="form-control form-control-lg" placeholder="e.g., 3-bed home, F-150, lot 1023">
+              </div>
+              <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label mb-1">Category</label>
+                <select name="cat" class="form-select form-select-lg">
+                  <option value="">All</option>
+                  <option value="residential">Residential</option>
+                  <option value="commercial">Commercial</option>
+                  <option value="land">Land</option>
+                  <option value="vehicles">Vehicles</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label mb-1">Location</label>
+                <input type="text" name="loc" class="form-control form-control-lg" placeholder="City/ZIP">
+              </div>
+              <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label mb-1">Min Price</label>
+                <input type="number" name="min" class="form-control form-control-lg" placeholder="$0">
+              </div>
+              <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label mb-1">Max Price</label>
+                <input type="number" name="max" class="form-control form-control-lg" placeholder="$1,000,000">
+              </div>
+              <div class="col-12 col-md-12 col-lg-12 d-grid d-md-flex mt-2">
+                <button class="btn btn-primary btn-lg me-md-2 mb-2 mb-md-0" type="submit">
+                  <i class="bi bi-search me-1"></i> Search Auctions
+                </button>
+                <a href="#categories" class="btn btn-outline-light btn-lg text-white border-white">Browse Categories</a>
+              </div>
+            </div>
+          </form -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Category quick links -->
+  <section class="py-5 bg-light" id="categories">
+    <div class="container">
+      <div class="text-center mb-4">
+        <h2 class="fw-semibold">Shop by Category</h2>
+        <p class="text-muted mb-0">Jump straight to what you’re looking for.</p>
+      </div>
+      <div class="row g-4">
+        <div class="col-6 col-md-3">
+          <a href="#residential" class="text-decoration-none text-reset">
+            <div class="card card-hover h-100 text-center">
+              <div class="card-body py-4">
+                <div class="display-6 text-primary mb-2"><i class="bi bi-house-door"></i></div>
+                <h5 class="card-title mb-1">Residential</h5>
+                <p class="card-text text-muted small mb-0">Homes & condos</p>
+              </div>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="#commercial" class="text-decoration-none text-reset">
+            <div class="card card-hover h-100 text-center">
+              <div class="card-body py-4">
+                <div class="display-6 text-primary mb-2"><i class="bi bi-buildings"></i></div>
+                <h5 class="card-title mb-1">Commercial</h5>
+                <p class="card-text text-muted small mb-0">Office & retail</p>
+              </div>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="#land" class="text-decoration-none text-reset">
+            <div class="card card-hover h-100 text-center">
+              <div class="card-body py-4">
+                <div class="display-6 text-primary mb-2"><i class="bi bi-geo"></i></div>
+                <h5 class="card-title mb-1">Land</h5>
+                <p class="card-text text-muted small mb-0">Lots & acreage</p>
+              </div>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a href="#vehicles" class="text-decoration-none text-reset">
+            <div class="card card-hover h-100 text-center">
+              <div class="card-body py-4">
+                <div class="display-6 text-primary mb-2"><i class="bi bi-truck"></i></div>
+                <h5 class="card-title mb-1">Vehicles</h5>
+                <p class="card-text text-muted small mb-0">Cars & trucks</p>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Residential Properties -->
+  <section class="py-5" id="residential">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+        <div>
+          <h2 class="fw-semibold mb-1">Residential Properties</h2>
+          <p class="text-muted mb-0">Homes, condos, and multi-family units.</p>
+        </div>
+        <a href="/residential_logged_in" class="btn btn-outline-primary">View all residential</a>
+      </div>
+
+      <div class="row g-4">
+        <!-- Card 1 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <div class="position-relative">
+              <img src="/static/image/1.1.jpg" class="card-img-top" alt="Modern two-story home with large windows">
+              <span class="badge badge-blur position-absolute top-0 start-0 m-2">Ending soon</span>
+            </div>
+            <div class="card-body">
+              <h5 class="card-title mb-1">3-Bedroom Suburban Home</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Austin, TX</p>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$345,000</strong>
+              </div>
+              <div class="progress" role="progressbar" aria-label="Time left" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar bg-warning" style="width: 70%"></div>
+              </div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot R-1023 • 18 bids</span>
+                <span>2d 4h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/placebid11" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/1.2.jpg" class="card-img-top" alt="Townhome exterior on a quiet street">
+            <div class="card-body">
+              <h5 class="card-title mb-1">Urban Townhome</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Denver, CO</p>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$512,500</strong>
+              </div>
+              <div class="progress">
+                <div class="progress-bar bg-info" style="width: 45%"></div>
+              </div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot R-1150 • 9 bids</span>
+                <span>5d 21h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/placebid12" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Card 3 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/1.3.jpg" class="card-img-top" alt="Lakefront cottage with dock at sunset">
+            <div class="card-body">
+              <h5 class="card-title mb-1">Lakefront Cottage</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Madison, WI</p>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$289,000</strong>
+              </div>
+              <div class="progress">
+                <div class="progress-bar bg-success" style="width: 30%"></div>
+              </div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot R-1097 • 6 bids</span>
+                <span>7d 2h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/placebid13" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- row -->
+    </div>
+  </section>
+
+  <!-- Commercial Properties -->
+  <section class="py-5 bg-light" id="commercial">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+        <div>
+          <h2 class="fw-semibold mb-1">Commercial Properties</h2>
+          <p class="text-muted mb-0">Offices, retail spaces, and warehouses.</p>
+        </div>
+        <a href="/commercial_logged_in" class="btn btn-outline-primary">View all commercial</a>
+      </div>
+
+      <div class="row g-4">
+        <!-- Card 1 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/5.1.jpg" class="card-img-top" alt="Modern glass office building">
+            <div class="card-body">
+              <h5 class="card-title mb-1">Downtown Office Suite</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Chicago, IL</p>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$1,150,000</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-warning" style="width: 55%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot C-204 • 12 bids</span>
+                <span>3d 6h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/placebid11" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/5.2.jpg" class="card-img-top" alt="Street-level retail storefronts">
+            <div class="card-body">
+              <h5 class="card-title mb-1">Retail Corner Unit</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Miami, FL</p>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$760,000</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-info" style="width: 40%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot C-311 • 8 bids</span>
+                <span>6d 10h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/placebid12" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Card 3 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/5.3.jpg" class="card-img-top" alt="Industrial warehouse exterior">
+            <div class="card-body">
+              <h5 class="card-title mb-1">Light Industrial Warehouse</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Phoenix, AZ</p>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$980,000</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-success" style="width: 25%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot C-189 • 5 bids</span>
+                <span>8d 1h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/placebid13" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- row -->
+    </div>
+  </section>
+
+  <!-- Land -->
+  <section class="py-5" id="land">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+        <div>
+          <h2 class="fw-semibold mb-1">Land</h2>
+          <p class="text-muted mb-0">Residential lots, farmland, and acreage.</p>
+        </div>
+        <a href="/land_logged_in" class="btn btn-outline-primary">View all land</a>
+      </div>
+
+      <div class="row g-4">
+        <!-- Card 1 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/3.1.jpg" class="card-img-top" alt="Rolling farmland with golden field">
+            <div class="card-body">
+              <h5 class="card-title mb-1">10-Acre Farmland</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Des Moines, IA</p>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$145,000</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-warning" style="width: 60%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot L-072 • 14 bids</span>
+                <span>3d 22h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/placebid11" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/3.2.jpg" class="card-img-top" alt="Green hillside and valley">
+            <div class="card-body">
+              <h5 class="card-title mb-1">Residential Lot — 2 Acres</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Asheville, NC</p>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$62,000</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-info" style="width: 35%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot L-129 • 7 bids</span>
+                <span>6d 8h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/placebid12" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Card 3 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/3.3.jpg" class="card-img-top" alt="Timberland with dense green forest">
+            <div class="card-body">
+              <h5 class="card-title mb-1">Timberland — 50 Acres</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Eugene, OR</p>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$220,000</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-success" style="width: 20%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot L-214 • 4 bids</span>
+                <span>9d 4h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/placebid13" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- row -->
+    </div>
+  </section>
+
+  <!-- Vehicles -->
+  <section class="py-5 bg-light" id="vehicles">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+        <div>
+          <h2 class="fw-semibold mb-1">Vehicles</h2>
+          <p class="text-muted mb-0">Cars, trucks, and SUVs.</p>
+        </div>
+        <a href="/vehicles_logged_in" class="btn btn-outline-primary">View all vehicles</a>
+      </div>
+
+      <div class="row g-4">
+        <!-- Card 1 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/4.4.jpg" class="card-img-top" alt="Vintage red coupe car">
+            <div class="card-body">
+              <h5 class="card-title mb-1">2017 Classic Coupe</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Nashville, TN</p>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$18,750</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-warning" style="width: 65%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot V-550 • 22 bids</span>
+                <span>1d 18h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/placebid11" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/4.5.jpg" class="card-img-top" alt="White SUV parked outdoors">
+            <div class="card-body">
+              <h5 class="card-title mb-1">2018 AWD SUV</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Boise, ID</p>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$22,300</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-info" style="width: 38%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot V-612 • 11 bids</span>
+                <span>4d 3h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/placebid12" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Card 3 -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm card-hover">
+            <img src="/static/image/4.6.jpg" class="card-img-top" alt="Pickup truck on a road at dusk">
+            <div class="card-body">
+              <h5 class="card-title mb-1">2019 Pickup Truck</h5>
+              <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> Tulsa, OK</p>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span>Current Bid</span>
+                <strong>$27,900</strong>
+              </div>
+              <div class="progress"><div class="progress-bar bg-success" style="width: 22%"></div></div>
+              <div class="d-flex justify-content-between mt-2 lot-meta">
+                <span>Lot V-700 • 6 bids</span>
+                <span>7d 6h left</span>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-0 pt-0">
+              <div class="d-flex gap-2">
+                <a href="#" class="btn btn-primary w-100">View details</a>
+                <a href="/placebid13" class="btn btn-outline-primary w-100">Place bid</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- row -->
+    </div>
+  </section>
+
+  <!-- Our Services -->
+<section class="py-5" id="services">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-semibold">Our Services</h2>
+      <p class="text-muted mb-0">End-to-end auction solutions for buyers and sellers.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm card-hover">
+          <div class="card-body py-4">
+            <div class="display-6 text-primary mb-2"><i class="bi bi-megaphone"></i></div>
+            <h5 class="card-title mb-1">Listing & Marketing</h5>
+            <p class="text-muted mb-0">Professional photos, copy, and targeted promotion to maximize exposure and bids.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm card-hover">
+          <div class="card-body py-4">
+            <div class="display-6 text-primary mb-2"><i class="bi bi-graph-up"></i></div>
+            <h5 class="card-title mb-1">Valuation & Appraisal</h5>
+            <p class="text-muted mb-0">Data-driven pricing guidance so you list with confidence and sell at fair market value.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm card-hover">
+          <div class="card-body py-4">
+            <div class="display-6 text-primary mb-2"><i class="bi bi-clipboard-check"></i></div>
+            <h5 class="card-title mb-1">Inspections & Due Diligence</h5>
+            <p class="text-muted mb-0">Streamlined document checks and optional inspections to reduce surprises.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm card-hover">
+          <div class="card-body py-4">
+            <div class="display-6 text-primary mb-2"><i class="bi bi-shield-check"></i></div>
+            <h5 class="card-title mb-1">Title & Escrow</h5>
+            <p class="text-muted mb-0">Trusted partners for title, escrow, and closing support to finish securely and on time.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm card-hover">
+          <div class="card-body py-4">
+            <div class="display-6 text-primary mb-2"><i class="bi bi-cash-coin"></i></div>
+            <h5 class="card-title mb-1">Financing Options</h5>
+            <p class="text-muted mb-0">Connect with financing partners for competitive rates on qualifying assets.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm card-hover">
+          <div class="card-body py-4">
+            <div class="display-6 text-primary mb-2"><i class="bi bi-headset"></i></div>
+            <h5 class="card-title mb-1">Dedicated Support</h5>
+            <p class="text-muted mb-0">Concierge-style help from listing to close for both buyers and sellers.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="/seller_register" class="btn btn-primary me-2">List your asset</a>
+      <a href="#" class="btn btn-outline-primary">How it works</a>
+    </div>
+  </div>
+</section>
+
+  <!-- Call to action -->
+  <section class="py-5">
+    <div class="container">
+      <div class="p-4 p-lg-5 rounded-3 border bg-light d-flex flex-column flex-lg-row align-items-lg-center justify-content-between">
+        <div class="mb-3 mb-lg-0">
+          <h3 class="fw-semibold mb-1">Sell with AuctionHub</h3>
+          <p class="text-muted mb-0">Reach qualified buyers and close quickly with transparent bidding.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="/seller_signup" class="btn btn-primary btn-lg">List your asset</a>
+          <a href="/seller_signup" class="btn btn-outline-primary btn-lg">Create free account</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-top pt-5 pb-4 bg-dark text-light">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <h5 class="fw-bold">AuctionHub</h5>
+          <p class="text-muted">Trusted auctions for real estate and vehicles. New listings every week.</p>
+          <div class="d-flex gap-3">
+            <a class="text-muted" href="#"><i class="bi bi-facebook fs-5"></i></a>
+            <a class="text-muted" href="#"><i class="bi bi-twitter-x fs-5"></i></a>
+            <a class="text-muted" href="#"><i class="bi bi-instagram fs-5"></i></a>
+            <a class="text-muted" href="#"><i class="bi bi-linkedin fs-5"></i></a>
+          </div>
+        </div>
+        <div class="col-6 col-md-2">
+          <h6 class="fw-semibold">Browse</h6>
+          <ul class="list-unstyled">
+            <li><a class="text-muted text-decoration-none" href="/residential">Residential</a></li>
+            <li><a class="text-muted text-decoration-none" href="/commercial">Commercial</a></li>
+            <li><a class="text-muted text-decoration-none" href="/land">Land</a></li>
+            <li><a class="text-muted text-decoration-none" href="/vehicles">Vehicles</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-md-2">
+          <h6 class="fw-semibold">Company</h6>
+          <ul class="list-unstyled">
+            <li><a class="text-muted text-decoration-none" href="/#">About</a></li>
+            <li><a class="text-muted text-decoration-none" href="/#">How it works</a></li>
+            <li><a class="text-muted text-decoration-none" href="/#">Pricing</a></li>
+            <li><a class="text-muted text-decoration-none" href="/#">Support</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-semibold">Stay in the loop</h6>
+          <p class="text-muted">Get weekly updates on upcoming auctions.</p>
+          <form class="d-flex gap-2" action="/subscribe" method="post">
+            <input type="email" class="form-control" name="email" placeholder="you@example.com" required>
+            <button class="btn btn-primary" type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3 border-top">
+        <p class="text-muted mb-0">© <span>2025</span> AuctionHub. All rights reserved.</p>
+        <div class="d-flex gap-3">
+          <a class="text-muted text-decoration-none" href="/terms">Terms</a>
+          <a class="text-muted text-decoration-none" href="/privacy">Privacy</a>
+          <a class="text-muted text-decoration-none" href="/#">Accessibility</a>
+          <a class="text-muted text-decoration-none" href="/#">Sitemap</a>
+          <a class="text-muted text-decoration-none" href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- No JavaScript included by request -->
+</body>
+</html>
